@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "users": {
+        "title": "User",
+        "description": "User profile information",
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "displayName": { "type": "string" },
+          "role": { "type": "string", "enum": ["user", "admin"] }
+        },
+        "required": ["email"]
+    },
+    "products": {
+      "title": "Product",
+      "description": "Information about a product",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" }
+      },
+      "required": ["name", "price", "category"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+        "schema": "users",
+        "description": "User profile collection"
+    },
+    "products/{productId}": {
+      "schema": "products",
+      "description": "Products collection"
+    }
+  }
+}

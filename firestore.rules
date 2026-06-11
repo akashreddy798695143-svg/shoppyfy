@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return request.auth.token.email_verified == true; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidUser(data) {
+        return data.keys().hasAll(['email']) && 
+               data.email is string && data.email.size() <= 255 &&
+               (data.displayName is string ? data.displayName.size() <= 255 : true) &&
+               data.role == 'user';
+    }
+    
+    function isValidProduct(data) {
+        return data.keys().hasAll(['name', 'price', 'category', 'image']) && data.keys().size() == 4 &&
+               data.name is string && data.name.size() > 0 && data.name.size() <= 255 &&
+               data.price is number && data.price >= 0 &&
+               data.category is string && data.category.size() > 0 &&
+               data.image is string && data.image.size() <= 1024;
+    }
+
+    match /users/{userId} {
+        allow read: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn() && isVerified() && userId == request.auth.uid && isValidId(userId) && isValidUser(incoming());
+        allow update: if isSignedIn() && isVerified() && userId == request.auth.uid && isValidId(userId) && isValidUser(incoming()) && incoming().role == existing().role;
+        allow delete: if false;
+    }
+    
+    match /products/{productId} {
+        allow read: if true;
+        allow create: if isAdmin() && isValidProduct(incoming());
+        allow update: if isAdmin() && isValidProduct(incoming());
+        allow delete: if isAdmin();
+    }
+    
+    match /admins/{userId} {
+        allow read: if false;
+        allow write: if false;
+    }
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
