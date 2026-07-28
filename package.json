@@ -29,7 +29,7 @@
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^0.546.0",
-    "mongoose": "^9.7.0",
+    "mongoose": "^9.7.2",
     "morgan": "^1.11.0",
     "motion": "^12.40.0",
     "react": "^19.0.1",
